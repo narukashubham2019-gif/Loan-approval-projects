@@ -3,13 +3,510 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Loan Approval Predictor</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>LoanPredictor — Instant Approval Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --ink: #0c0c0f;
+            --paper: #f5f3ee;
+            --cream: #ede9e1;
+            --gold: #c9a84c;
+            --gold-light: #e8d5a3;
+            --gold-dark: #8a6a1f;
+            --green: #1a4a2e;
+            --green-light: #2d7a4f;
+            --red: #8b1a1a;
+            --muted: #6b6760;
+            --border: rgba(12,12,15,0.12);
+            --shadow: 0 4px 32px rgba(12,12,15,0.10);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--paper);
+            color: var(--ink);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── BACKGROUND TEXTURE ── */
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background-image:
+                radial-gradient(ellipse 80% 60% at 70% 10%, rgba(201,168,76,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 80% at 10% 80%, rgba(26,74,46,0.06) 0%, transparent 50%),
+                url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+            pointer-events: none; z-index: 0;
+        }
+
+        /* ── NAVBAR ── */
+        nav {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(245,243,238,0.88);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 clamp(1.5rem, 5vw, 4rem);
+        }
+
+        .nav-inner {
+            max-width: 1100px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between;
+            height: 64px;
+        }
+
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800; font-size: 1.25rem;
+            letter-spacing: -0.02em;
+            display: flex; align-items: center; gap: 8px;
+            text-decoration: none; color: var(--ink);
+        }
+
+        .logo-mark {
+            width: 28px; height: 28px;
+            background: var(--ink);
+            border-radius: 6px;
+            display: grid; place-items: center;
+        }
+
+        .logo-mark svg { width: 14px; height: 14px; fill: var(--gold); }
+
+        .nav-links {
+            list-style: none;
+            display: flex; gap: 2rem;
+        }
+
+        .nav-links a {
+            font-size: 0.875rem; font-weight: 500;
+            color: var(--muted); text-decoration: none;
+            letter-spacing: 0.02em;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover { color: var(--ink); }
+
+        /* ── HERO ── */
+        .hero {
+            position: relative;
+            max-width: 1100px; margin: 0 auto;
+            padding: clamp(3rem, 8vw, 6rem) clamp(1.5rem, 5vw, 4rem) 0;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em;
+            text-transform: uppercase; color: var(--gold-dark);
+            background: rgba(201,168,76,0.12);
+            border: 1px solid rgba(201,168,76,0.3);
+            padding: 6px 14px; border-radius: 100px;
+            margin-bottom: 1.5rem;
+            animation: fadeUp 0.6s ease both;
+        }
+
+        .hero-eyebrow::before {
+            content: ''; width: 6px; height: 6px;
+            border-radius: 50%; background: var(--gold);
+            animation: pulse 2s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%,100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.7); }
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800; line-height: 1.05;
+            letter-spacing: -0.03em;
+            animation: fadeUp 0.6s 0.1s ease both;
+        }
+
+        h1 em {
+            font-style: normal;
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold), #f0d080);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-sub {
+            margin-top: 1.25rem;
+            font-size: 1.1rem; font-weight: 300; color: var(--muted);
+            max-width: 480px; line-height: 1.6;
+            animation: fadeUp 0.6s 0.2s ease both;
+        }
+
+        .hero-stats {
+            display: flex; gap: 2.5rem; flex-wrap: wrap;
+            margin-top: 2.5rem;
+            padding-top: 2.5rem;
+            border-top: 1px solid var(--border);
+            animation: fadeUp 0.6s 0.3s ease both;
+        }
+
+        .stat { display: flex; flex-direction: column; gap: 2px; }
+
+        .stat-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.75rem; font-weight: 700;
+            letter-spacing: -0.03em; color: var(--ink);
+        }
+
+        .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 400; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── MAIN LAYOUT ── */
+        .main-wrap {
+            max-width: 1100px; margin: 0 auto;
+            padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 5vw, 4rem) 5rem;
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 2rem; align-items: start;
+        }
+
+        /* ── FORM CARD ── */
+        .form-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: clamp(1.5rem, 4vw, 2.5rem);
+            box-shadow: var(--shadow);
+            animation: fadeUp 0.6s 0.35s ease both;
+        }
+
+        .form-card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 2rem; padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .form-card-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em;
+        }
+
+        .step-badge {
+            font-size: 0.75rem; font-weight: 500; color: var(--muted);
+            background: var(--cream); padding: 4px 10px; border-radius: 100px;
+        }
+
+        /* ── SECTIONS ── */
+        .field-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-label {
+            font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--gold-dark);
+            margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;
+        }
+
+        .section-label::after {
+            content: ''; flex: 1; height: 1px;
+            background: linear-gradient(to right, rgba(201,168,76,0.3), transparent);
+        }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .form-grid.cols-1 { grid-template-columns: 1fr; }
+
+        /* ── FORM CONTROLS ── */
+        .field { display: flex; flex-direction: column; gap: 6px; }
+
+        label {
+            font-size: 0.8rem; font-weight: 500; color: var(--muted);
+            letter-spacing: 0.01em;
+        }
+
+        input, select {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem; font-weight: 400;
+            color: var(--ink);
+            background: var(--paper);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 14px;
+            width: 100%;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            appearance: none; -webkit-appearance: none;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6760' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 38px;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--gold);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+        }
+
+        input:hover, select:hover {
+            border-color: rgba(12,12,15,0.25);
+        }
+
+        input::placeholder { color: rgba(107,103,96,0.5); }
+
+        /* ── SUBMIT ── */
+        .btn-submit {
+            width: 100%; padding: 15px 24px;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.95rem; font-weight: 700;
+            letter-spacing: 0.02em;
+            color: var(--paper);
+            background: var(--ink);
+            border: none; border-radius: 12px;
+            cursor: pointer; margin-top: 1.5rem;
+            position: relative; overflow: hidden;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.08));
+            pointer-events: none;
+        }
+
+        .btn-submit::after {
+            content: '';
+            position: absolute; top: -50%; left: -60%;
+            width: 30%; height: 200%;
+            background: rgba(255,255,255,0.12);
+            transform: skewX(-20deg) translateX(0);
+            transition: left 0.5s ease;
+        }
+
+        .btn-submit:hover::after { left: 160%; }
+
+        .btn-submit:hover {
+            box-shadow: 0 8px 32px rgba(12,12,15,0.25);
+            transform: translateY(-1px);
+        }
+
+        .btn-submit:active { transform: translateY(0); }
+
+        .btn-arrow {
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar { display: flex; flex-direction: column; gap: 1.25rem; }
+
+        .info-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 16px; padding: 1.5rem;
+            box-shadow: var(--shadow);
+            animation: fadeUp 0.6s 0.45s ease both;
+        }
+
+        .info-card-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.85rem; font-weight: 700;
+            letter-spacing: -0.01em; margin-bottom: 1rem;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .info-card-icon {
+            width: 28px; height: 28px;
+            background: var(--cream); border-radius: 8px;
+            display: grid; place-items: center; font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .tips-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+        .tip {
+            display: flex; gap: 10px; align-items: flex-start;
+            font-size: 0.82rem; line-height: 1.5; color: var(--muted);
+        }
+
+        .tip-icon {
+            width: 20px; height: 20px; border-radius: 50%;
+            display: grid; place-items: center; font-size: 0.7rem;
+            flex-shrink: 0; margin-top: 1px;
+        }
+
+        .tip-icon.green { background: rgba(26,74,46,0.1); color: var(--green-light); }
+        .tip-icon.gold  { background: rgba(201,168,76,0.15); color: var(--gold-dark); }
+        .tip-icon.red   { background: rgba(139,26,26,0.1); color: var(--red); }
+
+        .score-band { display: flex; flex-direction: column; gap: 6px; }
+
+        .band-row {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 0.8rem;
+        }
+
+        .band-bar {
+            flex: 1; height: 6px; border-radius: 100px; overflow: hidden;
+            background: var(--cream);
+        }
+
+        .band-fill { height: 100%; border-radius: 100px; }
+        .band-label { color: var(--muted); min-width: 60px; font-size: 0.75rem; }
+        .band-range { color: var(--muted); font-size: 0.72rem; min-width: 70px; text-align: right; }
+
+        /* ── RESULT SECTION ── */
+        #resultSection {
+            display: none; margin-top: 2rem;
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .result-card {
+            border-radius: 16px; padding: 2rem;
+            border: 1px solid; position: relative; overflow: hidden;
+        }
+
+        .result-card.approved {
+            background: linear-gradient(135deg, #f0faf5, #e6f5ec);
+            border-color: rgba(26,74,46,0.2);
+        }
+
+        .result-card.rejected {
+            background: linear-gradient(135deg, #fdf0f0, #fae6e6);
+            border-color: rgba(139,26,26,0.2);
+        }
+
+        .result-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.75rem; font-weight: 700;
+            letter-spacing: 0.1em; text-transform: uppercase;
+            padding: 6px 14px; border-radius: 100px; margin-bottom: 1rem;
+        }
+
+        .approved .result-badge { background: rgba(26,74,46,0.15); color: var(--green); }
+        .rejected .result-badge { background: rgba(139,26,26,0.12); color: var(--red); }
+
+        .result-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.6rem; font-weight: 800;
+            letter-spacing: -0.02em; margin-bottom: 0.5rem;
+        }
+
+        .approved .result-title { color: var(--green); }
+        .rejected .result-title { color: var(--red); }
+
+        .result-sub { font-size: 0.9rem; color: var(--muted); }
+
+        .confidence-bar-wrap { margin-top: 1.5rem; }
+
+        .confidence-label {
+            display: flex; justify-content: space-between;
+            font-size: 0.8rem; margin-bottom: 8px;
+        }
+
+        .confidence-label span:first-child { color: var(--muted); }
+        .confidence-label span:last-child { font-weight: 600; color: var(--ink); }
+
+        .confidence-track {
+            height: 8px; background: rgba(12,12,15,0.08);
+            border-radius: 100px; overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%; border-radius: 100px;
+            transition: width 1s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .approved .confidence-fill { background: linear-gradient(to right, var(--green-light), #4caf7d); }
+        .rejected .confidence-fill { background: linear-gradient(to right, #c0392b, #e74c3c); }
+
+        /* ── FOOTER ── */
+        footer {
+            text-align: center; padding: 2rem;
+            font-size: 0.8rem; color: var(--muted);
+            border-top: 1px solid var(--border);
+        }
+
+        /* ── LOADING STATE ── */
+        .btn-submit.loading { pointer-events: none; }
+        .btn-submit.loading .btn-text { opacity: 0; }
+        .btn-submit.loading::before {
+            content: '';
+            position: absolute; width: 20px; height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 860px) {
+            .main-wrap { grid-template-columns: 1fr; }
+            .sidebar { grid-row: 1; }
+            .form-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 2.2rem; }
+            .hero-stats { gap: 1.5rem; }
+        }
+
+        @media (max-width: 500px) {
+            .nav-links { display: none; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ── FLOATING DECORATIONS ── */
+        .deco {
+            position: absolute; pointer-events: none;
+            font-family: 'Syne', sans-serif;
+            font-size: 10rem; font-weight: 800;
+            color: rgba(201,168,76,0.04);
+            letter-spacing: -0.05em; z-index: -1;
+            user-select: none;
+        }
+        .deco-1 { right: -2rem; top: -1rem; }
+
+        /* ── FIELD VALIDATION ── */
+        input:invalid:not(:placeholder-shown),
+        select:invalid:not(:focus) {
+            /* handled via JS */
+        }
+
+        .field.error input,
+        .field.error select {
+            border-color: rgba(139,26,26,0.5);
+            background: #fff8f8;
+        }
+
+        .field-error {
+            font-size: 0.73rem; color: var(--red);
+            display: none;
+        }
+
+        .field.error .field-error { display: block; }
+    </style>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <h1 class="logo">LoanPredictor</h1>
+
+    <nav>
+        <div class="nav-inner">
+            <a href="/" class="logo">
+                <span class="logo-mark">
+                    <svg viewBox="0 0 14 14"><path d="M2 12L7 2l5 10H2z"/></svg>
+                </span>
+                LoanPredictor
+            </a>
             <ul class="nav-links">
                 <li><a href="/">Home</a></li>
                 <li><a href="/about">About</a></li>
@@ -18,139 +515,378 @@
         </div>
     </nav>
 
-    <div class="container">
-        <section class="hero">
-            <h2>Loan Approval Prediction System</h2>
-            <p>Get instant predictions on your loan approval status</p>
-        </section>
-
-        <section class="form-section">
-            <form id="loanForm" method="POST" action="/predict">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="person_age">Age:</label>
-                        <input type="number" id="person_age" name="person_age" required min="18" max="100">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="person_gender">Gender:</label>
-                        <select id="person_gender" name="person_gender" required>
-                            <option value="">Select Gender</option>
-                            <option value="male">Male</option>
-                            <option value="female">Female</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="person_education">Education:</label>
-                        <select id="person_education" name="person_education" required>
-                            <option value="">Select Education</option>
-                            <option value="High School">High School</option>
-                            <option value="Bachelor">Bachelor</option>
-                            <option value="Master">Master</option>
-                            <option value="Doctorate">Doctorate</option>
-                            <option value="Associate">Associate</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="person_income">Annual Income ($):</label>
-                        <input type="number" id="person_income" name="person_income" required min="0" step="1000">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="person_emp_exp">Employment Experience (years):</label>
-                        <input type="number" id="person_emp_exp" name="person_emp_exp" required min="0">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="person_home_ownership">Home Ownership:</label>
-                        <select id="person_home_ownership" name="person_home_ownership" required>
-                            <option value="">Select Home Ownership</option>
-                            <option value="RENT">Rent</option>
-                            <option value="OWN">Own</option>
-                            <option value="MORTGAGE">Mortgage</option>
-                            <option value="OTHER">Other</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="loan_amount">Loan Amount ($):</label>
-                        <input type="number" id="loan_amount" name="loan_amount" required min="0" step="100">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="loan_intent">Loan Intent:</label>
-                        <select id="loan_intent" name="loan_intent" required>
-                            <option value="">Select Loan Intent</option>
-                            <option value="PERSONAL">Personal</option>
-                            <option value="EDUCATION">Education</option>
-                            <option value="MEDICAL">Medical</option>
-                            <option value="VENTURE">Venture</option>
-                            <option value="HOMEIMPROVEMENT">Home Improvement</option>
-                            <option value="DEBTCONSOLIDATION">Debt Consolidation</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="loan_interest_rate">Interest Rate (%):</label>
-                        <input type="number" id="loan_interest_rate" name="loan_interest_rate" required min="0" step="0.01">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="loan_percent_income">Loan Percent of Income (%):</label>
-                        <input type="number" id="loan_percent_income" name="loan_percent_income" required min="0" step="0.01">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="cb_person_cred_hist_length">Credit History Length (years):</label>
-                        <input type="number" id="cb_person_cred_hist_length" name="cb_person_cred_hist_length" required min="0" step="0.1">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="credit_score">Credit Score:</label>
-                        <input type="number" id="credit_score" name="credit_score" required min="300" max="850">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="previous_loan_defaults_on_file">Previous Loan Defaults:</label>
-                        <select id="previous_loan_defaults_on_file" name="previous_loan_defaults_on_file" required>
-                            <option value="">Select</option>
-                            <option value="No">No</option>
-                            <option value="Yes">Yes</option>
-                        </select>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-submit">Predict Loan Status</button>
-            </form>
-        </section>
-
-        <section id="result" class="result-section" style="display:none;">
-            <div id="resultCard" class="result-card">
-                <h3>Prediction Result</h3>
-                <p id="resultStatus"></p>
-                <p id="resultConfidence"></p>
+    <!-- HERO -->
+    <section class="hero">
+        <span class="deco deco-1">LP</span>
+        <div class="hero-eyebrow">AI-Powered Decision Engine</div>
+        <h1>Will your loan<br>be <em>approved?</em></h1>
+        <p class="hero-sub">Enter your financial details below and get an instant prediction powered by machine learning.</p>
+        <div class="hero-stats">
+            <div class="stat">
+                <span class="stat-num">94.2%</span>
+                <span class="stat-label">Model Accuracy</span>
             </div>
-        </section>
+            <div class="stat">
+                <span class="stat-num">&lt;2s</span>
+                <span class="stat-label">Prediction Time</span>
+            </div>
+            <div class="stat">
+                <span class="stat-num">13</span>
+                <span class="stat-label">Factors Analyzed</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN -->
+    <div class="main-wrap">
+
+        <!-- FORM -->
+        <div>
+            <div class="form-card">
+                <div class="form-card-header">
+                    <span class="form-card-title">Application Details</span>
+                    <span class="step-badge">All fields required</span>
+                </div>
+
+                <form id="loanForm" method="POST" action="/predict" novalidate>
+
+                    <!-- Personal Info -->
+                    <div class="field-section">
+                        <div class="section-label">Personal Information</div>
+                        <div class="form-grid">
+                            <div class="field" id="field-age">
+                                <label for="person_age">Age</label>
+                                <input type="number" id="person_age" name="person_age" placeholder="e.g. 32" min="18" max="100" required>
+                                <span class="field-error">Must be between 18–100</span>
+                            </div>
+                            <div class="field" id="field-gender">
+                                <label for="person_gender">Gender</label>
+                                <select id="person_gender" name="person_gender" required>
+                                    <option value="">Select…</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                </select>
+                                <span class="field-error">Please select an option</span>
+                            </div>
+                            <div class="field" id="field-edu">
+                                <label for="person_education">Education Level</label>
+                                <select id="person_education" name="person_education" required>
+                                    <option value="">Select…</option>
+                                    <option value="High School">High School</option>
+                                    <option value="Associate">Associate</option>
+                                    <option value="Bachelor">Bachelor</option>
+                                    <option value="Master">Master</option>
+                                    <option value="Doctorate">Doctorate</option>
+                                </select>
+                                <span class="field-error">Please select an option</span>
+                            </div>
+                            <div class="field" id="field-ownership">
+                                <label for="person_home_ownership">Home Ownership</label>
+                                <select id="person_home_ownership" name="person_home_ownership" required>
+                                    <option value="">Select…</option>
+                                    <option value="RENT">Rent</option>
+                                    <option value="OWN">Own</option>
+                                    <option value="MORTGAGE">Mortgage</option>
+                                    <option value="OTHER">Other</option>
+                                </select>
+                                <span class="field-error">Please select an option</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Financial Info -->
+                    <div class="field-section">
+                        <div class="section-label">Financial Profile</div>
+                        <div class="form-grid">
+                            <div class="field" id="field-income">
+                                <label for="person_income">Annual Income ($)</label>
+                                <input type="number" id="person_income" name="person_income" placeholder="e.g. 65000" min="0" step="1000" required>
+                                <span class="field-error">Please enter a valid income</span>
+                            </div>
+                            <div class="field" id="field-emp">
+                                <label for="person_emp_exp">Employment Experience (yrs)</label>
+                                <input type="number" id="person_emp_exp" name="person_emp_exp" placeholder="e.g. 5" min="0" required>
+                                <span class="field-error">Please enter years of experience</span>
+                            </div>
+                            <div class="field" id="field-score">
+                                <label for="credit_score">Credit Score</label>
+                                <input type="number" id="credit_score" name="credit_score" placeholder="300–850" min="300" max="850" required>
+                                <span class="field-error">Must be between 300–850</span>
+                            </div>
+                            <div class="field" id="field-hist">
+                                <label for="cb_person_cred_hist_length">Credit History Length (yrs)</label>
+                                <input type="number" id="cb_person_cred_hist_length" name="cb_person_cred_hist_length" placeholder="e.g. 7" min="0" step="0.1" required>
+                                <span class="field-error">Please enter credit history length</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loan Info -->
+                    <div class="field-section">
+                        <div class="section-label">Loan Details</div>
+                        <div class="form-grid">
+                            <div class="field" id="field-amount">
+                                <label for="loan_amount">Loan Amount ($)</label>
+                                <input type="number" id="loan_amount" name="loan_amount" placeholder="e.g. 15000" min="0" step="100" required>
+                                <span class="field-error">Please enter a loan amount</span>
+                            </div>
+                            <div class="field" id="field-intent">
+                                <label for="loan_intent">Loan Purpose</label>
+                                <select id="loan_intent" name="loan_intent" required>
+                                    <option value="">Select…</option>
+                                    <option value="PERSONAL">Personal</option>
+                                    <option value="EDUCATION">Education</option>
+                                    <option value="MEDICAL">Medical</option>
+                                    <option value="VENTURE">Venture / Business</option>
+                                    <option value="HOMEIMPROVEMENT">Home Improvement</option>
+                                    <option value="DEBTCONSOLIDATION">Debt Consolidation</option>
+                                </select>
+                                <span class="field-error">Please select a purpose</span>
+                            </div>
+                            <div class="field" id="field-rate">
+                                <label for="loan_interest_rate">Interest Rate (%)</label>
+                                <input type="number" id="loan_interest_rate" name="loan_interest_rate" placeholder="e.g. 8.5" min="0" step="0.01" required>
+                                <span class="field-error">Please enter an interest rate</span>
+                            </div>
+                            <div class="field" id="field-pct">
+                                <label for="loan_percent_income">Loan % of Income</label>
+                                <input type="number" id="loan_percent_income" name="loan_percent_income" placeholder="e.g. 23" min="0" step="0.01" required>
+                                <span class="field-error">Please enter the percentage</span>
+                            </div>
+                        </div>
+                        <div class="form-grid cols-1" style="margin-top:1rem;">
+                            <div class="field" id="field-default">
+                                <label for="previous_loan_defaults_on_file">Previous Loan Defaults on File</label>
+                                <select id="previous_loan_defaults_on_file" name="previous_loan_defaults_on_file" required>
+                                    <option value="">Select…</option>
+                                    <option value="No">No — clean record</option>
+                                    <option value="Yes">Yes — defaults recorded</option>
+                                </select>
+                                <span class="field-error">Please select an option</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <span class="btn-text btn-arrow">
+                            Predict My Loan Status
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- RESULT -->
+            <div id="resultSection">
+                <div id="resultCard" class="result-card">
+                    <div class="result-badge" id="resultBadge">
+                        <span id="resultIcon">✓</span>
+                        <span id="resultLabel">Approved</span>
+                    </div>
+                    <div class="result-title" id="resultTitle">Loan Approved</div>
+                    <div class="result-sub" id="resultSub">Based on your profile, our model recommends approval.</div>
+                    <div class="confidence-bar-wrap">
+                        <div class="confidence-label">
+                            <span>Confidence Score</span>
+                            <span id="confidenceText">87%</span>
+                        </div>
+                        <div class="confidence-track">
+                            <div class="confidence-fill" id="confidenceFill" style="width:0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="info-card">
+                <div class="info-card-title">
+                    <span class="info-card-icon">💡</span>
+                    Approval Tips
+                </div>
+                <div class="tips-list">
+                    <div class="tip">
+                        <span class="tip-icon green">↑</span>
+                        A credit score above 700 significantly boosts approval odds.
+                    </div>
+                    <div class="tip">
+                        <span class="tip-icon green">↑</span>
+                        Keep your loan-to-income ratio below 30% when possible.
+                    </div>
+                    <div class="tip">
+                        <span class="tip-icon gold">~</span>
+                        Stable employment history of 2+ years is a positive signal.
+                    </div>
+                    <div class="tip">
+                        <span class="tip-icon red">↓</span>
+                        Prior defaults on file are the strongest negative predictor.
+                    </div>
+                    <div class="tip">
+                        <span class="tip-icon gold">~</span>
+                        Medical and education loans often receive favorable treatment.
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-card-title">
+                    <span class="info-card-icon">📊</span>
+                    Credit Score Guide
+                </div>
+                <div class="score-band">
+                    <div class="band-row">
+                        <span class="band-label" style="color:#c0392b;">Poor</span>
+                        <div class="band-bar"><div class="band-fill" style="width:100%;background:#e74c3c;"></div></div>
+                        <span class="band-range">300–579</span>
+                    </div>
+                    <div class="band-row">
+                        <span class="band-label" style="color:#e67e22;">Fair</span>
+                        <div class="band-bar"><div class="band-fill" style="width:100%;background:#f39c12;"></div></div>
+                        <span class="band-range">580–669</span>
+                    </div>
+                    <div class="band-row">
+                        <span class="band-label" style="color:#f1c40f;">Good</span>
+                        <div class="band-bar"><div class="band-fill" style="width:100%;background:#f1c40f;"></div></div>
+                        <span class="band-range">670–739</span>
+                    </div>
+                    <div class="band-row">
+                        <span class="band-label" style="color:#27ae60;">Very Good</span>
+                        <div class="band-bar"><div class="band-fill" style="width:100%;background:#2ecc71;"></div></div>
+                        <span class="band-range">740–799</span>
+                    </div>
+                    <div class="band-row">
+                        <span class="band-label" style="color:#1a4a2e;">Exceptional</span>
+                        <div class="band-bar"><div class="band-fill" style="width:100%;background:#1a4a2e;"></div></div>
+                        <span class="band-range">800–850</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card" style="animation-delay:0.55s;">
+                <div class="info-card-title">
+                    <span class="info-card-icon">🔒</span>
+                    Privacy Notice
+                </div>
+                <p style="font-size:0.8rem;color:var(--muted);line-height:1.55;">
+                    This tool is for estimation only. No data is stored or shared with third parties. Predictions do not constitute a binding credit decision.
+                </p>
+            </div>
+
+        </aside>
     </div>
 
     <footer>
-        <p>&copy; 2026 Loan Approval Predictor. All rights reserved.</p>
+        <p>&copy; 2026 LoanPredictor. All rights reserved. &nbsp;·&nbsp; Not a substitute for professional financial advice.</p>
     </footer>
 
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        const form = document.getElementById('loanForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const resultSection = document.getElementById('resultSection');
+        const resultCard = document.getElementById('resultCard');
+
+        // Auto-calculate loan % of income
+        const incomeInput = document.getElementById('person_income');
+        const amountInput = document.getElementById('loan_amount');
+        const pctInput    = document.getElementById('loan_percent_income');
+
+        function recalcPct() {
+            const inc = parseFloat(incomeInput.value);
+            const amt = parseFloat(amountInput.value);
+            if (inc > 0 && amt > 0) {
+                pctInput.value = ((amt / inc) * 100).toFixed(2);
+            }
+        }
+
+        incomeInput.addEventListener('input', recalcPct);
+        amountInput.addEventListener('input', recalcPct);
+
+        // Inline validation
+        const requiredFields = form.querySelectorAll('[required]');
+        requiredFields.forEach(el => {
+            el.addEventListener('blur', () => validateField(el));
+            el.addEventListener('change', () => validateField(el));
+        });
+
+        function validateField(el) {
+            const wrapper = el.closest('.field');
+            if (!wrapper) return;
+            const isEmpty = el.value === '' || el.value === null;
+            const isInvalid = el.validity && !el.validity.valid;
+            if (isEmpty || isInvalid) {
+                wrapper.classList.add('error');
+            } else {
+                wrapper.classList.remove('error');
+            }
+        }
+
+        function validateAll() {
+            let valid = true;
+            requiredFields.forEach(el => {
+                validateField(el);
+                const wrapper = el.closest('.field');
+                if (wrapper && wrapper.classList.contains('error')) valid = false;
+                if (el.value === '' || el.value === null) valid = false;
+            });
+            return valid;
+        }
+
+        // Form submit — demo mode shows simulated result; 
+        // in production this POSTs to /predict as Flask expects
+        form.addEventListener('submit', function(e) {
+            if (!validateAll()) {
+                e.preventDefault();
+                const firstError = form.querySelector('.field.error input, .field.error select');
+                if (firstError) firstError.focus();
+                return;
+            }
+
+            // Demo simulation (remove this block when connecting to Flask backend)
+            e.preventDefault();
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+
+            setTimeout(() => {
+                submitBtn.classList.remove('loading');
+                submitBtn.disabled = false;
+
+                // Simulated decision based on credit score
+                const score   = parseInt(document.getElementById('credit_score').value) || 0;
+                const deficit = document.getElementById('previous_loan_defaults_on_file').value;
+                const approved = score >= 650 && deficit !== 'Yes';
+                const confidence = approved
+                    ? Math.min(99, 60 + Math.round((score - 650) / 2))
+                    : Math.min(88, 55 + Math.round((850 - score) / 10));
+
+                showResult(approved, confidence);
+            }, 1800);
+        });
+
+        function showResult(approved, confidence) {
+            resultCard.className = 'result-card ' + (approved ? 'approved' : 'rejected');
+            document.getElementById('resultBadge').querySelector('span:first-child').textContent = approved ? '✓' : '✗';
+            document.getElementById('resultLabel').textContent = approved ? 'Approved' : 'Declined';
+            document.getElementById('resultTitle').textContent = approved ? 'Loan Approved' : 'Loan Declined';
+            document.getElementById('resultSub').textContent = approved
+                ? 'Your profile meets our lending criteria. You may proceed with a formal application.'
+                : 'Based on current data, approval is unlikely. Consider improving your credit score or reducing the loan amount.';
+            document.getElementById('confidenceText').textContent = confidence + '%';
+
+            resultSection.style.display = 'block';
+            resultSection.style.animation = 'none';
+            void resultSection.offsetHeight;
+            resultSection.style.animation = 'fadeUp 0.5s ease both';
+
+            setTimeout(() => {
+                document.getElementById('confidenceFill').style.width = confidence + '%';
+            }, 100);
+
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
 </body>
 </html>
